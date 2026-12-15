@@ -5,7 +5,7 @@
  * avec curseur, marées du jour, température de l'eau, zone de faible profondeur et calendrier des coefficients.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.2.6";
+const CARD_VERSION = "1.2.7";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) ===
  * Bloc identique dans toutes les cartes. Options : nuance, nuance_perso, intensite.
@@ -107,7 +107,7 @@ function beachScene(o) {
   const people = o.people ? `<path d="M0 ${H - 46} Q40 ${H - 58} 90 ${H - 40} T160 ${H} L0 ${H}Z" fill="url(#${u}sand)"/>
     <mask id="${u}pm" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#${u}pg)"/></mask>
     <linearGradient id="${u}pg" x1="0" y1="0" x2="0" y2="1"><stop offset=".82" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-    <image mask="url(#${u}pm)" href="${o.people.replace(/"/g, "&quot;")}" x="0" y="${H - ph - 30}" width="${pw}" height="${ph}" preserveAspectRatio="xMinYMax meet"${night ? ' style="filter:brightness(.62) saturate(.8)"' : ""}/>` : "";
+    <image mask="url(#${u}pm)" href="${o.people.replace(/"/g, "&quot;")}" x="0" y="${H - ph - 12}" width="${pw}" height="${ph}" preserveAspectRatio="xMinYMax meet"${night ? ' style="filter:brightness(.62) saturate(.8)"' : ""}/>` : "";
   const grass = [6, 22, 40, 60, 70].map((x) => { const y = sandY(x) + 1; return `<path d="M${x} ${y} q1 -7 3 -9 M${x + 2} ${y} q1 -6 -1 -8 M${x + 4} ${y} q0 -5 2 -6" stroke="#6f8f3c" stroke-width="1" fill="none"/>`; }).join("");
   const gulls = night ? "" : `<g class="bgu" stroke="${dusk ? "#3a2b3a" : "#2b3440"}" stroke-width="1.1" fill="none" stroke-linecap="round"><path d="M150 40 q3 -3 6 0 q3 -3 6 0"/><path d="M170 32 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0"/></g>`;
   // monstre marin qui traverse l'horizon toutes les 150 s ; le décalage suit l'horloge pour survivre aux rafraîchissements
@@ -121,7 +121,7 @@ function beachScene(o) {
     <path d="M0 ${HZ - 23} Q5 ${HZ - 20} 10 ${HZ - 23} L10 ${HZ - 15} L7 ${HZ - 16} L6 ${HZ - 14.5} L0 ${HZ - 15}Z" fill="${sc}"/><path d="M1 ${HZ - 14} Q5 ${HZ - 11} 9 ${HZ - 14} L9 ${HZ - 7} L1 ${HZ - 7}Z" fill="${sc}"/>
     <rect x="5" y="${HZ - 29}" width="6" height="4" fill="#111"/><circle cx="8" cy="${HZ - 27.4}" r=".9" fill="#eee"/>
     <circle class="bboom" cx="17" cy="${HZ - 2}" r="2.5" fill="#fff"/><circle class="bboom b2" cx="20" cy="${HZ - 3}" r="1.8" fill="#ffd34d"/></g>`;
-  const monster = `<g class="bmon" style="animation-delay:-${((Date.now() / 1000) % 150).toFixed(1)}s"><g fill="${mcol}" opacity="${night ? .85 : .75}">
+  const monster = `<g class="bmon" style="animation-delay:-${(((Date.now() - (o.monT0 || 0)) / 1000) % 90).toFixed(1)}s"><g fill="${mcol}" opacity="${night ? .85 : .75}">
     <g class="bneck"><path d="M0 ${HZ + 1} C1 ${HZ - 8} 3 ${HZ - 15} 8 ${HZ - 17} C11 ${HZ - 18} 14 ${HZ - 16} 14 ${HZ - 15} C11 ${HZ - 15} 9 ${HZ - 15} 8 ${HZ - 13} C6 ${HZ - 9} 6 ${HZ - 4} 6 ${HZ + 1}Z"/><circle cx="11" cy="${HZ - 16.3}" r=".6" fill="#ffd34d"/></g>
     <ellipse class="bhump" cx="-9" cy="${HZ + 1}" rx="6" ry="4"/><ellipse class="bhump h2" cx="-21" cy="${HZ + 1}" rx="5" ry="3.2"/><ellipse class="bhump" cx="-31" cy="${HZ + 1}" rx="3.5" ry="2.4"/>
     <path d="M-35 ${HZ} q-4 -4 -7 -2 q3 1 4 3Z"/></g>${ship}</g>`;
@@ -160,9 +160,9 @@ const BEACH_CSS = `
 .beach .bgl { animation:b-gl 2.4s ease-in-out infinite; } .beach .bboat { animation:b-bob 3.2s ease-in-out infinite; }
 .beach .bcl { animation:b-cl 40s linear infinite alternate; } .beach .b2 { animation-duration:55s; } .beach .bgu { animation:b-gu 14s ease-in-out infinite; }
 .beach .bst { animation:b-tw 3s ease-in-out infinite; }
-.beach .bmon { animation:b-mon 150s linear infinite; transform:translateX(-60px); } .beach .bneck { animation:b-neck 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
+.beach .bmon { animation:b-mon 90s linear infinite; transform:translateX(-60px); } .beach .bneck { animation:b-neck 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
 .beach .bhump { animation:b-hump 2.4s ease-in-out infinite; } .beach .h2 { animation-delay:-1.2s; }
-@keyframes b-mon { 0% { transform:translateX(-60px); } 28% { transform:translateX(480px); } 100% { transform:translateX(480px); } }
+@keyframes b-mon { 0% { transform:translateX(-60px); } 45% { transform:translateX(480px); } 100% { transform:translateX(480px); } }
 .beach .bship { animation:b-rock 3s ease-in-out infinite; } .beach .bboom { opacity:0; animation:b-boom 6s ease-out infinite; transform-box:fill-box; transform-origin:center; } .beach .bboom.b2 { animation-delay:.05s; }
 @keyframes b-rock { 50% { transform:translate(-78px,.6px) rotate(-1.5deg); } 0%,100% { transform:translate(-78px,0); } }
 @keyframes b-boom { 0%,40% { opacity:0; transform:scale(.3); } 42% { opacity:1; transform:scale(1); } 60% { opacity:0; transform:scale(2.4) translateX(3px); } 100% { opacity:0; } }
@@ -388,7 +388,7 @@ class MareesTideCard extends HTMLElement {
       const lows = around.filter((e) => e.type === "low").map((e) => e.h), highs = around.filter((e) => e.type === "high").map((e) => e.h);
       if (hNow !== null && lows.length && highs.length) {
         const hmin = Math.min(...lows), hmax = Math.max(...highs);
-        beachHtml = `<div class="bwrap">${beachScene({ monster: c.beach_monster !== false, img: c.beach_image || "", people: c.beach_people_image || "", f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
+        beachHtml = `<div class="bwrap">${beachScene({ monT0: this._monT0 || 0, monster: c.beach_monster !== false, img: c.beach_image || "", people: c.beach_people_image || "", f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
       }
     }
     const days = Array.from({ length: Math.max(3, Math.min(10, Number(c.days) || 7)) }, (_, i) => addDays(n.date, i));
@@ -439,6 +439,9 @@ class MareesTideCard extends HTMLElement {
 
   _bind() {
     const R = this.shadowRoot;
+    // un appui sur la plage relance tout de suite la poursuite monstre / galion
+    const bw = R.querySelector(".bwrap");
+    if (bw && this._config.beach_monster !== false) bw.addEventListener("click", () => { this._monT0 = Date.now(); this._render(); });
     R.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { this._tab = b.dataset.tab; this._render(); }));
     R.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", async () => {
       this._selected = b.dataset.day; this._tab = "tides"; this._render();
@@ -472,7 +475,7 @@ class MareesTideCard extends HTMLElement {
 
   _css() {
     return `${BEACH_CSS}
-    .bwrap { border-radius:16px; overflow:hidden; border:1px solid var(--mt-glass-b); }
+    .bwrap { border-radius:16px; overflow:hidden; border:1px solid var(--mt-glass-b); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 
     * { box-sizing:border-box; }
     ha-card.dark { --mt-text:#f4f6fb; --mt-muted:#a9afc0; --mt-bg:var(--g-bg-x,linear-gradient(160deg,#16243a 0%,#1b1e32 50%,#241a2a 100%)); --mt-border:rgba(255,255,255,.14); --mt-shadow:0 .6em 2em rgba(0,0,0,.35);
