@@ -5,7 +5,7 @@
  * avec curseur, marées du jour, température de l'eau, zone de faible profondeur et calendrier des coefficients.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.2.1";
+const CARD_VERSION = "1.2.2";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) ===
  * Bloc identique dans toutes les cartes. Options : nuance, nuance_perso, intensite.
@@ -48,6 +48,7 @@ const DEFAULTS = {
   show_min_depth: true,
   show_coefficients: true,
   show_beach: true,
+  beach_people_image: "", // photo au premier plan à la place des cabines (ex. /local/image/plage_nous.png)
   beach_image: "", // image perso à la place du bateau (ex. /local/image/johan_bouee.png)
 };
 
@@ -99,7 +100,11 @@ function beachScene(o) {
   // cabines de plage
   const hut = (x, c) => { const y = sandY(x + 6); return `<g transform="translate(${x} ${y - 20})"><path d="M0 6 L6 0 L12 6Z" fill="#7a4a2a"/><rect x="1" y="6" width="10" height="14" fill="#fff"/>
     ${[0, 1, 2].map((k) => `<rect x="${1 + k * 3.4}" y="6" width="1.7" height="14" fill="${c}"/>`).join("")}<rect x="4.4" y="12" width="3.2" height="8" fill="#5b3a22"/></g>`; };
-  const huts = hut(14, "#2f8fd8") + hut(32, "#e0524f") + hut(50, "#3fae5a");
+  const huts = o.people ? "" : hut(14, "#2f8fd8") + hut(32, "#e0524f") + hut(50, "#3fae5a");
+  // photo perso (ex. vous deux sur la plage) au premier plan, sur une dune, à la place des cabines
+  const pw = 128, ph = 93;
+  const people = o.people ? `<path d="M0 ${H - 46} Q40 ${H - 58} 90 ${H - 40} T160 ${H} L0 ${H}Z" fill="url(#${u}sand)"/>
+    <image href="${o.people.replace(/"/g, "&quot;")}" x="0" y="${H - ph}" width="${pw}" height="${ph}" preserveAspectRatio="xMinYMax meet"${night ? ' style="filter:brightness(.62) saturate(.8)"' : ""}/>` : "";
   const grass = [6, 22, 40, 60, 70].map((x) => { const y = sandY(x) + 1; return `<path d="M${x} ${y} q1 -7 3 -9 M${x + 2} ${y} q1 -6 -1 -8 M${x + 4} ${y} q0 -5 2 -6" stroke="#6f8f3c" stroke-width="1" fill="none"/>`; }).join("");
   const gulls = night ? "" : `<g class="bgu" stroke="${dusk ? "#3a2b3a" : "#2b3440"}" stroke-width="1.1" fill="none" stroke-linecap="round"><path d="M150 40 q3 -3 6 0 q3 -3 6 0"/><path d="M170 32 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0"/></g>`;
   const arrow = o.rising ? "▲" : "▼";
@@ -124,8 +129,8 @@ function beachScene(o) {
     <rect x="${gx - 1.6}" y="${gTop}" width="3.2" height="${gBot - gTop}" fill="#f2f2f2"/>
     ${[0, 1, 2, 3, 4, 5].map((k) => `<rect x="${gx - 1.6}" y="${gTop + k * ((gBot - gTop) / 6)}" width="3.2" height="${(gBot - gTop) / 12}" fill="#e0524f"/>`).join("")}${ticks.join("")}
     ${boat}
-    <g class="bsea">${waves}${glints}</g>${foam}
-    <g transform="translate(10 ${H - 34})"><rect width="${o.rising ? 132 : 142}" height="24" rx="12" fill="rgba(10,20,40,.55)"/>
+    <g class="bsea">${waves}${glints}</g>${foam}${people}
+    <g transform="translate(${o.people ? W - (o.rising ? 142 : 152) : 10} ${o.people ? 10 : H - 34})"><rect width="${o.rising ? 132 : 142}" height="24" rx="12" fill="rgba(10,20,40,.55)"/>
       <text x="12" y="16" font-size="11" font-weight="700" fill="${o.rising ? "#7fe0ff" : "#ffcf7a"}">${arrow}</text>
       <text x="26" y="16" font-size="11" font-weight="700" fill="#fff">${o.rising ? "Montante" : "Descendante"} · ${o.nf(o.h)} m</text></g>
   </g></svg>`;
@@ -357,7 +362,7 @@ class MareesTideCard extends HTMLElement {
       const lows = around.filter((e) => e.type === "low").map((e) => e.h), highs = around.filter((e) => e.type === "high").map((e) => e.h);
       if (hNow !== null && lows.length && highs.length) {
         const hmin = Math.min(...lows), hmax = Math.max(...highs);
-        beachHtml = `<div class="bwrap">${beachScene({ img: c.beach_image || "", f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
+        beachHtml = `<div class="bwrap">${beachScene({ img: c.beach_image || "", people: c.beach_people_image || "", f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
       }
     }
     const days = Array.from({ length: Math.max(3, Math.min(10, Number(c.days) || 7)) }, (_, i) => addDays(n.date, i));
@@ -488,7 +493,7 @@ class MareesTideCard extends HTMLElement {
 
 /* ---------- Éditeur visuel ---------- */
 const LABELS = { ...GV_LABELS, device_id: "Port (appareil Marées France)", title: "Titre (facultatif)", theme: "Thème", card_type: "Type de carte", days: "Jours affichés (3 à 10)",
-  show_temperature: "Température de l'eau", show_min_depth: "Zone de faible profondeur", show_coefficients: "Onglet coefficients", show_beach: "Vue plage (la mer monte et descend)", beach_image: "Image à la place du bateau (ex. /local/image/moi.png, fond transparent)" };
+  show_temperature: "Température de l'eau", show_min_depth: "Zone de faible profondeur", show_coefficients: "Onglet coefficients", show_beach: "Vue plage (la mer monte et descend)", beach_people_image: "Photo au premier plan, à la place des cabines (fond transparent)", beach_image: "Image à la place du bateau (ex. /local/image/moi.png, fond transparent)" };
 const SCHEMA = [
   { name: "device_id", required: true, selector: { device: { integration: "marees_france" } } },
   { name: "title", selector: { text: {} } },
@@ -498,6 +503,7 @@ const SCHEMA = [
   { name: "days", selector: { number: { min: 3, max: 10, mode: "box" } } },
   { type: "grid", name: "", schema: [{ name: "show_temperature", selector: { boolean: {} } }, { name: "show_min_depth", selector: { boolean: {} } }, { name: "show_coefficients", selector: { boolean: {} } }, { name: "show_beach", selector: { boolean: {} } }] },
   { name: "beach_image", selector: { text: {} } },
+  { name: "beach_people_image", selector: { text: {} } },
 ];
 class MareesTideCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...DEFAULTS, ...config }; if (!this._form) this._build(); else this._form.data = this._config; }

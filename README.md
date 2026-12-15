@@ -57,3 +57,5 @@ Sans cette ligne, `nuance: theme` garde les couleurs d'origine de la carte.
 En haut de la carte, une plage animée : la mer monte et descend selon la hauteur d'eau réelle (entre la basse mer et la pleine mer du jour), avec échelle de marée graduée, bateau qui flotte ou se couche sur le sable, ciel qui suit l'heure (jour, soir, nuit étoilée). Option `show_beach` (activée par défaut), réglable dans l'éditeur.
 
 Image perso à la place du bateau (v1.2.1) : `beach_image: /local/image/moi.png` (PNG à fond transparent). Elle flotte et se balance sur l'eau, se pose sur le sable quand la mer s'est retirée, et s'assombrit la nuit.
+
+Photo au premier plan (v1.2.2) : `beach_people_image: /local/image/plage_nous.png` (PNG à fond transparent), posée sur une dune en bas à gauche à la place des cabines ; le badge montante/descendante passe alors en haut à droite.
