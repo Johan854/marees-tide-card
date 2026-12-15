@@ -5,7 +5,7 @@
  * avec curseur, marées du jour, température de l'eau, zone de faible profondeur et calendrier des coefficients.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.2.4";
+const CARD_VERSION = "1.2.5";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) ===
  * Bloc identique dans toutes les cartes. Options : nuance, nuance_perso, intensite.
@@ -49,6 +49,7 @@ const DEFAULTS = {
   show_coefficients: true,
   show_beach: true,
   beach_people_image: "", // photo au premier plan à la place des cabines (ex. /local/image/plage_nous.png)
+  beach_monster: true, // monstre marin qui passe à l'horizon de temps en temps
   beach_image: "", // image perso à la place du bateau (ex. /local/image/johan_bouee.png)
 };
 
@@ -109,6 +110,12 @@ function beachScene(o) {
     <image mask="url(#${u}pm)" href="${o.people.replace(/"/g, "&quot;")}" x="0" y="${H - ph - 30}" width="${pw}" height="${ph}" preserveAspectRatio="xMinYMax meet"${night ? ' style="filter:brightness(.62) saturate(.8)"' : ""}/>` : "";
   const grass = [6, 22, 40, 60, 70].map((x) => { const y = sandY(x) + 1; return `<path d="M${x} ${y} q1 -7 3 -9 M${x + 2} ${y} q1 -6 -1 -8 M${x + 4} ${y} q0 -5 2 -6" stroke="#6f8f3c" stroke-width="1" fill="none"/>`; }).join("");
   const gulls = night ? "" : `<g class="bgu" stroke="${dusk ? "#3a2b3a" : "#2b3440"}" stroke-width="1.1" fill="none" stroke-linecap="round"><path d="M150 40 q3 -3 6 0 q3 -3 6 0"/><path d="M170 32 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0"/></g>`;
+  // monstre marin qui traverse l'horizon toutes les 150 s ; le décalage suit l'horloge pour survivre aux rafraîchissements
+  const mcol = night ? "#0a1022" : dusk ? "#2a2440" : "#24405a";
+  const monster = `<g class="bmon" style="animation-delay:-${((Date.now() / 1000) % 150).toFixed(1)}s"><g fill="${mcol}" opacity="${night ? .85 : .75}">
+    <g class="bneck"><path d="M0 ${HZ + 1} C1 ${HZ - 8} 3 ${HZ - 15} 8 ${HZ - 17} C11 ${HZ - 18} 14 ${HZ - 16} 14 ${HZ - 15} C11 ${HZ - 15} 9 ${HZ - 15} 8 ${HZ - 13} C6 ${HZ - 9} 6 ${HZ - 4} 6 ${HZ + 1}Z"/><circle cx="11" cy="${HZ - 16.3}" r=".6" fill="#ffd34d"/></g>
+    <ellipse class="bhump" cx="-9" cy="${HZ + 1}" rx="6" ry="4"/><ellipse class="bhump h2" cx="-21" cy="${HZ + 1}" rx="5" ry="3.2"/><ellipse class="bhump" cx="-31" cy="${HZ + 1}" rx="3.5" ry="2.4"/>
+    <path d="M-35 ${HZ} q-4 -4 -7 -2 q3 1 4 3Z"/></g></g>`;
   const arrow = o.rising ? "▲" : "▼";
   return `<svg class="beach" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plage : marée ${o.rising ? "montante" : "descendante"}">
   <defs>
@@ -123,6 +130,7 @@ function beachScene(o) {
   </defs>
   <g clip-path="url(#${u}cp)">
     <rect width="${W}" height="${HZ}" fill="url(#${u}sky)"/>${stars}${astre}${clouds}${gulls}
+    ${o.monster ? monster : ""}
     <rect y="${HZ}" width="${W}" height="${H - HZ}" fill="url(#${u}far)"/>
     <line x1="0" x2="${W}" y1="${HZ}" y2="${HZ}" stroke="#fff" stroke-opacity=".35"/>
     <path d="${sandPath}" fill="url(#${u}sand)"/>
@@ -143,6 +151,10 @@ const BEACH_CSS = `
 .beach .bgl { animation:b-gl 2.4s ease-in-out infinite; } .beach .bboat { animation:b-bob 3.2s ease-in-out infinite; }
 .beach .bcl { animation:b-cl 40s linear infinite alternate; } .beach .b2 { animation-duration:55s; } .beach .bgu { animation:b-gu 14s ease-in-out infinite; }
 .beach .bst { animation:b-tw 3s ease-in-out infinite; }
+.beach .bmon { animation:b-mon 150s linear infinite; transform:translateX(-60px); } .beach .bneck { animation:b-neck 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
+.beach .bhump { animation:b-hump 2.4s ease-in-out infinite; } .beach .h2 { animation-delay:-1.2s; }
+@keyframes b-mon { 0% { transform:translateX(-60px); } 22% { transform:translateX(420px); } 100% { transform:translateX(420px); } }
+@keyframes b-neck { 50% { transform:rotate(-6deg); } } @keyframes b-hump { 50% { transform:translateY(-1px); } }
 @keyframes b-wave { 50% { transform:translate(-10px,1px); } } @keyframes b-foam { 0%,100% { transform:translateX(0); opacity:.9; } 50% { transform:translateX(-7px); opacity:.5; } }
 @keyframes b-gl { 50% { opacity:0; } } @keyframes b-bob { 50% { transform:translateY(1.5px) rotate(1deg); } }
 @keyframes b-cl { to { transform:translateX(30px); } } @keyframes b-gu { 50% { transform:translate(20px,-6px); } } @keyframes b-tw { 50% { opacity:.2; } }
@@ -364,7 +376,7 @@ class MareesTideCard extends HTMLElement {
       const lows = around.filter((e) => e.type === "low").map((e) => e.h), highs = around.filter((e) => e.type === "high").map((e) => e.h);
       if (hNow !== null && lows.length && highs.length) {
         const hmin = Math.min(...lows), hmax = Math.max(...highs);
-        beachHtml = `<div class="bwrap">${beachScene({ img: c.beach_image || "", people: c.beach_people_image || "", f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
+        beachHtml = `<div class="bwrap">${beachScene({ monster: c.beach_monster !== false, img: c.beach_image || "", people: c.beach_people_image || "", f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
       }
     }
     const days = Array.from({ length: Math.max(3, Math.min(10, Number(c.days) || 7)) }, (_, i) => addDays(n.date, i));
@@ -495,7 +507,7 @@ class MareesTideCard extends HTMLElement {
 
 /* ---------- Éditeur visuel ---------- */
 const LABELS = { ...GV_LABELS, device_id: "Port (appareil Marées France)", title: "Titre (facultatif)", theme: "Thème", card_type: "Type de carte", days: "Jours affichés (3 à 10)",
-  show_temperature: "Température de l'eau", show_min_depth: "Zone de faible profondeur", show_coefficients: "Onglet coefficients", show_beach: "Vue plage (la mer monte et descend)", beach_people_image: "Photo au premier plan, à la place des cabines (fond transparent)", beach_image: "Image à la place du bateau (ex. /local/image/moi.png, fond transparent)" };
+  show_temperature: "Température de l'eau", show_min_depth: "Zone de faible profondeur", show_coefficients: "Onglet coefficients", show_beach: "Vue plage (la mer monte et descend)", beach_monster: "Monstre marin à l'horizon (de temps en temps)", beach_people_image: "Photo au premier plan, à la place des cabines (fond transparent)", beach_image: "Image à la place du bateau (ex. /local/image/moi.png, fond transparent)" };
 const SCHEMA = [
   { name: "device_id", required: true, selector: { device: { integration: "marees_france" } } },
   { name: "title", selector: { text: {} } },
@@ -503,7 +515,7 @@ const SCHEMA = [
     { name: "theme", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "Automatique" }, { value: "light", label: "Clair" }, { value: "dark", label: "Sombre" }] } } }, ...GV_FIELDS,
     { name: "card_type", selector: { select: { mode: "dropdown", options: [{ value: "full", label: "Complète" }, { value: "condensed", label: "Condensée" }] } } } ] },
   { name: "days", selector: { number: { min: 3, max: 10, mode: "box" } } },
-  { type: "grid", name: "", schema: [{ name: "show_temperature", selector: { boolean: {} } }, { name: "show_min_depth", selector: { boolean: {} } }, { name: "show_coefficients", selector: { boolean: {} } }, { name: "show_beach", selector: { boolean: {} } }] },
+  { type: "grid", name: "", schema: [{ name: "show_temperature", selector: { boolean: {} } }, { name: "show_min_depth", selector: { boolean: {} } }, { name: "show_coefficients", selector: { boolean: {} } }, { name: "show_beach", selector: { boolean: {} } }, { name: "beach_monster", selector: { boolean: {} } }] },
   { name: "beach_image", selector: { text: {} } },
   { name: "beach_people_image", selector: { text: {} } },
 ];
