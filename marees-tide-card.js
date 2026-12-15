@@ -5,7 +5,7 @@
  * avec curseur, marées du jour, température de l'eau, zone de faible profondeur et calendrier des coefficients.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.2.5";
+const CARD_VERSION = "1.2.6";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) ===
  * Bloc identique dans toutes les cartes. Options : nuance, nuance_perso, intensite.
@@ -112,10 +112,19 @@ function beachScene(o) {
   const gulls = night ? "" : `<g class="bgu" stroke="${dusk ? "#3a2b3a" : "#2b3440"}" stroke-width="1.1" fill="none" stroke-linecap="round"><path d="M150 40 q3 -3 6 0 q3 -3 6 0"/><path d="M170 32 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0"/></g>`;
   // monstre marin qui traverse l'horizon toutes les 150 s ; le décalage suit l'horloge pour survivre aux rafraîchissements
   const mcol = night ? "#0a1022" : dusk ? "#2a2440" : "#24405a";
+  // galion pirate qui le pourchasse, avec coups de canon
+  const hc = night ? "#0d0d14" : "#2b1d16", sc = night ? "#6d6a64" : "#d8cdb4";
+  const ship = `<g class="bship" transform="translate(-78 0)">
+    <path d="M-15 ${HZ - 3} L15 ${HZ - 3} L12 ${HZ + 2} L-11 ${HZ + 2}Z" fill="${hc}"/><path d="M-15 ${HZ - 3} L-18 ${HZ - 7} L-11 ${HZ - 4}Z" fill="${hc}"/><path d="M15 ${HZ - 3} L21 ${HZ - 5} L13 ${HZ - 4}Z" fill="${hc}"/>
+    <line x1="-5" y1="${HZ - 3}" x2="-5" y2="${HZ - 22}" stroke="${hc}" stroke-width=".8"/><line x1="5" y1="${HZ - 3}" x2="5" y2="${HZ - 25}" stroke="${hc}" stroke-width=".8"/>
+    <path d="M-10 ${HZ - 20} Q-5 ${HZ - 17} 0 ${HZ - 20} L0 ${HZ - 13} L-1.5 ${HZ - 11.5} L-3 ${HZ - 13} L-10 ${HZ - 13}Z" fill="${sc}"/><path d="M-9 ${HZ - 12} Q-5 ${HZ - 9} -1 ${HZ - 12} L-1 ${HZ - 6} L-9 ${HZ - 6}Z" fill="${sc}"/>
+    <path d="M0 ${HZ - 23} Q5 ${HZ - 20} 10 ${HZ - 23} L10 ${HZ - 15} L7 ${HZ - 16} L6 ${HZ - 14.5} L0 ${HZ - 15}Z" fill="${sc}"/><path d="M1 ${HZ - 14} Q5 ${HZ - 11} 9 ${HZ - 14} L9 ${HZ - 7} L1 ${HZ - 7}Z" fill="${sc}"/>
+    <rect x="5" y="${HZ - 29}" width="6" height="4" fill="#111"/><circle cx="8" cy="${HZ - 27.4}" r=".9" fill="#eee"/>
+    <circle class="bboom" cx="17" cy="${HZ - 2}" r="2.5" fill="#fff"/><circle class="bboom b2" cx="20" cy="${HZ - 3}" r="1.8" fill="#ffd34d"/></g>`;
   const monster = `<g class="bmon" style="animation-delay:-${((Date.now() / 1000) % 150).toFixed(1)}s"><g fill="${mcol}" opacity="${night ? .85 : .75}">
     <g class="bneck"><path d="M0 ${HZ + 1} C1 ${HZ - 8} 3 ${HZ - 15} 8 ${HZ - 17} C11 ${HZ - 18} 14 ${HZ - 16} 14 ${HZ - 15} C11 ${HZ - 15} 9 ${HZ - 15} 8 ${HZ - 13} C6 ${HZ - 9} 6 ${HZ - 4} 6 ${HZ + 1}Z"/><circle cx="11" cy="${HZ - 16.3}" r=".6" fill="#ffd34d"/></g>
     <ellipse class="bhump" cx="-9" cy="${HZ + 1}" rx="6" ry="4"/><ellipse class="bhump h2" cx="-21" cy="${HZ + 1}" rx="5" ry="3.2"/><ellipse class="bhump" cx="-31" cy="${HZ + 1}" rx="3.5" ry="2.4"/>
-    <path d="M-35 ${HZ} q-4 -4 -7 -2 q3 1 4 3Z"/></g></g>`;
+    <path d="M-35 ${HZ} q-4 -4 -7 -2 q3 1 4 3Z"/></g>${ship}</g>`;
   const arrow = o.rising ? "▲" : "▼";
   return `<svg class="beach" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plage : marée ${o.rising ? "montante" : "descendante"}">
   <defs>
@@ -153,7 +162,10 @@ const BEACH_CSS = `
 .beach .bst { animation:b-tw 3s ease-in-out infinite; }
 .beach .bmon { animation:b-mon 150s linear infinite; transform:translateX(-60px); } .beach .bneck { animation:b-neck 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
 .beach .bhump { animation:b-hump 2.4s ease-in-out infinite; } .beach .h2 { animation-delay:-1.2s; }
-@keyframes b-mon { 0% { transform:translateX(-60px); } 22% { transform:translateX(420px); } 100% { transform:translateX(420px); } }
+@keyframes b-mon { 0% { transform:translateX(-60px); } 28% { transform:translateX(480px); } 100% { transform:translateX(480px); } }
+.beach .bship { animation:b-rock 3s ease-in-out infinite; } .beach .bboom { opacity:0; animation:b-boom 6s ease-out infinite; transform-box:fill-box; transform-origin:center; } .beach .bboom.b2 { animation-delay:.05s; }
+@keyframes b-rock { 50% { transform:translate(-78px,.6px) rotate(-1.5deg); } 0%,100% { transform:translate(-78px,0); } }
+@keyframes b-boom { 0%,40% { opacity:0; transform:scale(.3); } 42% { opacity:1; transform:scale(1); } 60% { opacity:0; transform:scale(2.4) translateX(3px); } 100% { opacity:0; } }
 @keyframes b-neck { 50% { transform:rotate(-6deg); } } @keyframes b-hump { 50% { transform:translateY(-1px); } }
 @keyframes b-wave { 50% { transform:translate(-10px,1px); } } @keyframes b-foam { 0%,100% { transform:translateX(0); opacity:.9; } 50% { transform:translateX(-7px); opacity:.5; } }
 @keyframes b-gl { 50% { opacity:0; } } @keyframes b-bob { 50% { transform:translateY(1.5px) rotate(1deg); } }

@@ -60,4 +60,4 @@ Image perso à la place du bateau (v1.2.1) : `beach_image: /local/image/moi.png`
 
 Photo au premier plan (v1.2.2) : `beach_people_image: /local/image/plage_nous.png` (PNG à fond transparent), posée sur une dune en bas à gauche à la place des cabines ; le badge montante/descendante passe alors en haut à droite.
 
-Monstre marin (v1.2.5) : un monstre à long cou traverse l'horizon toutes les 2 min 30 (option `beach_monster`, activée par défaut).
+Monstre marin (v1.2.5–1.2.6) : un monstre à long cou, pourchassé par un galion pirate qui tire au canon, traverse l'horizon toutes les 2 min 30 (option `beach_monster`, activée par défaut).
