@@ -5,7 +5,7 @@
  * avec curseur, marées du jour, température de l'eau, zone de faible profondeur et calendrier des coefficients.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.2.1";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) ===
  * Bloc identique dans toutes les cartes. Options : nuance, nuance_perso, intensite.
@@ -48,6 +48,7 @@ const DEFAULTS = {
   show_min_depth: true,
   show_coefficients: true,
   show_beach: true,
+  beach_image: "", // image perso à la place du bateau (ex. /local/image/johan_bouee.png)
 };
 
 // Vue « plage » : la mer monte et descend sur la plage selon la hauteur d'eau.
@@ -85,7 +86,10 @@ function beachScene(o) {
   // bateau : flotte s'il y a assez d'eau, sinon couché sur le sable
   const bx = 292, bed = sandY(bx) - 2, floats = wl < bed - 3;
   const by = floats ? wl - 1 : bed, brot = floats ? 0 : -12;
-  const boat = `<g class="${floats ? "bboat" : ""}"><g transform="translate(${bx} ${by}) rotate(${brot})">
+  // image perso (ex. toi sur ta bouée) à la place du bateau : flotte à marée haute, posée sur le sable à marée basse
+  const iw = 74, ih = 47, ibed = sandY(bx + 10) + 3, ifl = wl + 6 < ibed;
+  const persoImg = o.img ? `<g class="${ifl ? "bboat" : ""}"><image href="${o.img.replace(/"/g, "&quot;")}" x="${bx - iw / 2}" y="${(ifl ? wl + 6 : ibed) - ih}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"${night ? ' style="filter:brightness(.62) saturate(.8)"' : ""}/></g>` : "";
+  const boat = o.img ? persoImg : `<g class="${floats ? "bboat" : ""}"><g transform="translate(${bx} ${by}) rotate(${brot})">
     <line x1="0" y1="-4" x2="0" y2="-30" stroke="#5b4636" stroke-width="1.4"/><path d="M1 -29 L1 -8 L16 -8Z" fill="#fff" opacity=".95"/><path d="M-1 -27 L-1 -10 L-11 -10Z" fill="#ffe2a8"/>
     <path d="M-18 -5 L18 -5 L12 4 L-12 4Z" fill="#c0392b"/><path d="M-18 -5 L18 -5 L17 -3 L-17 -3Z" fill="#fff"/></g></g>`;
   // eau proche
@@ -353,7 +357,7 @@ class MareesTideCard extends HTMLElement {
       const lows = around.filter((e) => e.type === "low").map((e) => e.h), highs = around.filter((e) => e.type === "high").map((e) => e.h);
       if (hNow !== null && lows.length && highs.length) {
         const hmin = Math.min(...lows), hmax = Math.max(...highs);
-        beachHtml = `<div class="bwrap">${beachScene({ f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
+        beachHtml = `<div class="bwrap">${beachScene({ img: c.beach_image || "", f: (hNow - hmin) / (hmax - hmin || 1), h: hNow, rising: st.rising, min: n.min, hmin, hmax, nf: (v) => this._nf(v) })}</div>`;
       }
     }
     const days = Array.from({ length: Math.max(3, Math.min(10, Number(c.days) || 7)) }, (_, i) => addDays(n.date, i));
@@ -484,7 +488,7 @@ class MareesTideCard extends HTMLElement {
 
 /* ---------- Éditeur visuel ---------- */
 const LABELS = { ...GV_LABELS, device_id: "Port (appareil Marées France)", title: "Titre (facultatif)", theme: "Thème", card_type: "Type de carte", days: "Jours affichés (3 à 10)",
-  show_temperature: "Température de l'eau", show_min_depth: "Zone de faible profondeur", show_coefficients: "Onglet coefficients", show_beach: "Vue plage (la mer monte et descend)" };
+  show_temperature: "Température de l'eau", show_min_depth: "Zone de faible profondeur", show_coefficients: "Onglet coefficients", show_beach: "Vue plage (la mer monte et descend)", beach_image: "Image à la place du bateau (ex. /local/image/moi.png, fond transparent)" };
 const SCHEMA = [
   { name: "device_id", required: true, selector: { device: { integration: "marees_france" } } },
   { name: "title", selector: { text: {} } },
@@ -493,6 +497,7 @@ const SCHEMA = [
     { name: "card_type", selector: { select: { mode: "dropdown", options: [{ value: "full", label: "Complète" }, { value: "condensed", label: "Condensée" }] } } } ] },
   { name: "days", selector: { number: { min: 3, max: 10, mode: "box" } } },
   { type: "grid", name: "", schema: [{ name: "show_temperature", selector: { boolean: {} } }, { name: "show_min_depth", selector: { boolean: {} } }, { name: "show_coefficients", selector: { boolean: {} } }, { name: "show_beach", selector: { boolean: {} } }] },
+  { name: "beach_image", selector: { text: {} } },
 ];
 class MareesTideCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...DEFAULTS, ...config }; if (!this._form) this._build(); else this._form.data = this._config; }
