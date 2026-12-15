@@ -51,3 +51,7 @@ Sans cette ligne, `nuance: theme` garde les couleurs d'origine de la carte.
 ## Historique des versions
 
 - **1.1.0** : nuance de couleur au choix (8 nuances, couleur personnalisée, intensité, ou nuance commune via `carte-nuance` dans le thème).
+
+## Vue plage (v1.2.0)
+
+En haut de la carte, une plage animée : la mer monte et descend selon la hauteur d'eau réelle (entre la basse mer et la pleine mer du jour), avec échelle de marée graduée, bateau qui flotte ou se couche sur le sable, ciel qui suit l'heure (jour, soir, nuit étoilée). Option `show_beach` (activée par défaut), réglable dans l'éditeur.
