@@ -5,7 +5,7 @@
  * avec curseur, marées du jour, température de l'eau, zone de faible profondeur et calendrier des coefficients.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.2.2";
+const CARD_VERSION = "1.2.3";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) ===
  * Bloc identique dans toutes les cartes. Options : nuance, nuance_perso, intensite.
@@ -102,7 +102,7 @@ function beachScene(o) {
     ${[0, 1, 2].map((k) => `<rect x="${1 + k * 3.4}" y="6" width="1.7" height="14" fill="${c}"/>`).join("")}<rect x="4.4" y="12" width="3.2" height="8" fill="#5b3a22"/></g>`; };
   const huts = o.people ? "" : hut(14, "#2f8fd8") + hut(32, "#e0524f") + hut(50, "#3fae5a");
   // photo perso (ex. vous deux sur la plage) au premier plan, sur une dune, à la place des cabines
-  const pw = 128, ph = 93;
+  const pw = 150, ph = 122;
   const people = o.people ? `<path d="M0 ${H - 46} Q40 ${H - 58} 90 ${H - 40} T160 ${H} L0 ${H}Z" fill="url(#${u}sand)"/>
     <image href="${o.people.replace(/"/g, "&quot;")}" x="0" y="${H - ph}" width="${pw}" height="${ph}" preserveAspectRatio="xMinYMax meet"${night ? ' style="filter:brightness(.62) saturate(.8)"' : ""}/>` : "";
   const grass = [6, 22, 40, 60, 70].map((x) => { const y = sandY(x) + 1; return `<path d="M${x} ${y} q1 -7 3 -9 M${x + 2} ${y} q1 -6 -1 -8 M${x + 4} ${y} q0 -5 2 -6" stroke="#6f8f3c" stroke-width="1" fill="none"/>`; }).join("");
